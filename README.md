@@ -71,3 +71,24 @@ npm --workspace @capivara/web run build
 cargo run --release -p bot-server
 ```
 Acesse `http://localhost:8080`. Variáveis opcionais de ambiente: `CAPIVARA_PORT` (`8080`), `CAPIVARA_DB` (`capivara_public.db`), `CAPIVARA_SNAPSHOTS` (`snapshots`) e `CAPIVARA_WEB_DIST` (`apps/web/dist`).
+
+---
+
+## Deploy Gratuito na Oracle Cloud (Always Free)
+
+1. Crie uma VM **Always Free** (Ubuntu 22.04/24.04 — `VM.Standard.A1.Flex` ARM ou `VM.Standard.E2.1.Micro`).
+2. No painel da Oracle Cloud (**VCN → Security List → Ingress Rules**), libere a porta TCP **80** (origem `0.0.0.0/0`).
+3. Conecte via SSH na VM, instale o Docker e suba o projeto:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git docker.io docker-compose-v2
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+sudo netfilter-persistent save || true
+
+git clone https://github.com/LucasEBRTIA/capivara-bot.git
+cd capivara-bot
+sudo docker compose up -d --build
+```
+
+O banco `capivara_public.db` e os `snapshots/` ficarão salvos permanentemente na pasta `./data` do disco da VM.
+

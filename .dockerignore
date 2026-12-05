@@ -1,0 +1,10 @@
+target/
+node_modules/
+apps/desktop/dist/
+apps/web/dist/
+.git/
+snapshots/
+*.db
+*.db-shm
+*.db-wal
+*.class
