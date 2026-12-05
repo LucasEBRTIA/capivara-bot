@@ -74,43 +74,32 @@ Acesse `http://localhost:8080`. Variáveis opcionais de ambiente: `CAPIVARA_PORT
 
 ---
 
-## Deploy Gratuito no Hugging Face Spaces (Sem Cartão)
+## Deploy com Docker (PaaS ou VPS)
 
-1. Acesse [huggingface.co/new-space](https://huggingface.co/new-space).
-2. Escolha um nome (ex.: `capivara-bot`), selecione **Docker** → **Blank** e clique em **Create Space**.
-3. No repositório do Space, conecte ou envie os arquivos do seu GitHub (`https://github.com/LucasEBRTIA/capivara-bot`) — o `Dockerfile` já está configurado na porta `7860` e compila frontend + backend automaticamente.
+O repositório já inclui [Dockerfile](Dockerfile) e [docker-compose.yml](docker-compose.yml) prontos para compilar o frontend (`apps/web/dist`) e o servidor (`bot-server`):
 
----
-
-## Deploy Gratuito na Oracle Cloud (Always Free)
-
-1. Crie uma VM **Always Free** (Ubuntu 22.04/24.04 — `VM.Standard.A1.Flex` ARM ou `VM.Standard.E2.1.Micro`).
-2. No painel da Oracle Cloud (**VCN → Security List → Ingress Rules**), libere a porta TCP **80** (origem `0.0.0.0/0`).
-3. Conecte via SSH na VM, instale o Docker e suba o projeto:
+- **Plataformas PaaS (Render, Railway, Koyeb, etc.):** conecte o repositório do GitHub usando o runtime **Docker**. O servidor lê automaticamente a variável `PORT` injetada pela plataforma (ou `CAPIVARA_PORT`, padrão `7860` no container).
+- **Servidor Linux / VPS com Docker Compose:**
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git docker.io docker-compose-v2
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo netfilter-persistent save || true
-
 git clone https://github.com/LucasEBRTIA/capivara-bot.git
 cd capivara-bot
-sudo docker compose up -d --build
+docker compose up -d --build
 ```
 
-O banco `capivara_public.db` e os `snapshots/` ficarão salvos permanentemente na pasta `./data` do disco da VM.
+O banco `capivara_public.db` e os `snapshots/` ficam salvos no volume `./data:/data`.
 
 ### Backup Automático para o Google Drive (Opcional)
 
-O `bot-server` gera snapshots consistentes do SQLite a cada 50 partidas e a cada 6 horas em `./data/snapshots`. Para enviá-los automaticamente para o seu **Google Drive**:
+O `bot-server` gera snapshots consistentes do SQLite a cada 50 partidas e a cada 6 horas em `./data/snapshots`. Para enviá-los automaticamente ao **Google Drive**:
 
-1. No seu PC (que tem navegador), instale o [rclone](https://rclone.org/downloads/) e execute `rclone config`:
-   - Escolha **New remote** → nome: `gdrive` → tipo: **Google Drive** (`drive`) → faça login na sua conta Google.
-2. Copie o arquivo `rclone.conf` gerado (em `~/.config/rclone/rclone.conf` ou `%APPDATA%\rclone\rclone.conf`) para `./rclone/rclone.conf` na VM da Oracle Cloud.
+1. No seu computador, instale o [rclone](https://rclone.org/downloads/) e execute `rclone config`:
+   - Crie um remote chamado `gdrive` do tipo **Google Drive** (`drive`) e faça login.
+2. Copie o arquivo `rclone.conf` gerado para `./rclone/rclone.conf` no servidor.
 3. Suba com o perfil de backup ativado:
 
 ```bash
-sudo docker compose --profile backup up -d --build
+docker compose --profile backup up -d --build
 ```
 
 A cada 6 horas o container `capivara-bot-backup` enviará os novos snapshots para a pasta `capivara-bot-backups` no seu Google Drive.
