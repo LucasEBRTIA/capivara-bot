@@ -1,0 +1,10 @@
+[package]
+name = "bot-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bot-engine = { path = "../bot-engine" }
+chess-core = { path = "../chess-core" }
+tokio.workspace = true

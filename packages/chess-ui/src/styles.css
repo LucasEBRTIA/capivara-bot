@@ -1,0 +1,150 @@
+@import "chessground/assets/chessground.base.css";
+@import "chessground/assets/chessground.brown.css";
+@import "chessground/assets/chessground.cburnett.css";
+
+.capivara-board-wrapper {
+  position: relative;
+  width: min(72vh, 560px, calc(100vw - 40px));
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.capivara-cg-board {
+  width: 100%;
+  height: 100%;
+}
+
+.capivara-promo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.capivara-promo-modal {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  color: #f8fafc;
+  text-align: center;
+}
+
+.capivara-promo-title {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.capivara-promo-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.capivara-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #e5e7eb;
+}
+
+.capivara-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.capivara-card-title {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.capivara-card-header .capivara-card-title {
+  margin: 0;
+}
+
+.capivara-badge {
+  background: #065f46;
+  color: #d1fae5;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.capivara-muted {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #9ca3af;
+}
+
+.capivara-table-wrap {
+  overflow-x: auto;
+}
+
+.capivara-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.capivara-table th,
+.capivara-table td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid #1f2937;
+}
+
+.capivara-table th {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.capivara-table tr.is-best {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.capivara-btn {
+  background: #1f2937;
+  color: #f3f4f6;
+  border: 1px solid #374151;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.capivara-btn:hover:not(:disabled) {
+  background: #374151;
+}
+
+.capivara-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.capivara-btn-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+.capivara-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}

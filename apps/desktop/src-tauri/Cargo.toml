@@ -1,0 +1,20 @@
+[package]
+name = "capivara-desktop"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "capivara_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow.workspace = true
+bot-engine = { path = "../../../crates/bot-engine" }
+chess-core = { path = "../../../crates/chess-core" }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tokio.workspace = true

@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+snapshots/
+apps/desktop/src-tauri/gen/
+*.class
+*.db
+*.db-shm
+*.db-wal
+arquivoTeste.txt
