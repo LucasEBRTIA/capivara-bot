@@ -39,6 +39,7 @@ fn prune_old_snapshots(dir: &Path, keep: usize) {
 #[tokio::main]
 async fn main() -> Result<()> {
     let port: u16 = std::env::var("CAPIVARA_PORT")
+        .or_else(|_| std::env::var("PORT"))
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(8080);

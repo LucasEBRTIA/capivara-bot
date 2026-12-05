@@ -26,12 +26,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=rust-builder /app/target/release/bot-server /app/bot-server
 COPY --from=web-builder /app/apps/web/dist /app/apps/web/dist
-RUN mkdir -p /data/snapshots
+RUN mkdir -p /data/snapshots && chmod -R 777 /data
 
-ENV CAPIVARA_PORT=8080
+ENV CAPIVARA_PORT=7860
 ENV CAPIVARA_DB=/data/capivara_public.db
 ENV CAPIVARA_SNAPSHOTS=/data/snapshots
 ENV CAPIVARA_WEB_DIST=/app/apps/web/dist
 
-EXPOSE 8080
+EXPOSE 7860
 CMD ["/app/bot-server"]

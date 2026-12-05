@@ -74,6 +74,14 @@ Acesse `http://localhost:8080`. Variáveis opcionais de ambiente: `CAPIVARA_PORT
 
 ---
 
+## Deploy Gratuito no Hugging Face Spaces (Sem Cartão)
+
+1. Acesse [huggingface.co/new-space](https://huggingface.co/new-space).
+2. Escolha um nome (ex.: `capivara-bot`), selecione **Docker** → **Blank** e clique em **Create Space**.
+3. No repositório do Space, conecte ou envie os arquivos do seu GitHub (`https://github.com/LucasEBRTIA/capivara-bot`) — o `Dockerfile` já está configurado na porta `7860` e compila frontend + backend automaticamente.
+
+---
+
 ## Deploy Gratuito na Oracle Cloud (Always Free)
 
 1. Crie uma VM **Always Free** (Ubuntu 22.04/24.04 — `VM.Standard.A1.Flex` ARM ou `VM.Standard.E2.1.Micro`).
