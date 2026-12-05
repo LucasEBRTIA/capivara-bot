@@ -11,4 +11,24 @@ services:
       CAPIVARA_PORT: "8080"
       CAPIVARA_DB: /data/capivara_public.db
       CAPIVARA_SNAPSHOTS: /data/snapshots
+      CAPIVARA_SNAPSHOT_INTERVAL_SECS: "21600"
       CAPIVARA_WEB_DIST: /app/apps/web/dist
+
+  capivara-backup-gdrive:
+    image: rclone/rclone:latest
+    container_name: capivara-bot-backup
+    profiles: ["backup"]
+    restart: unless-stopped
+    depends_on:
+      - capivara-web
+    volumes:
+      - ./data/snapshots:/snapshots:ro
+      - ./rclone:/config/rclone
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        while true; do
+          rclone copy /snapshots gdrive:capivara-bot-backups --include "*.db" --log-level INFO || true
+          sleep 21600
+        done

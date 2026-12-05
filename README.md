@@ -92,3 +92,19 @@ sudo docker compose up -d --build
 
 O banco `capivara_public.db` e os `snapshots/` ficarão salvos permanentemente na pasta `./data` do disco da VM.
 
+### Backup Automático para o Google Drive (Opcional)
+
+O `bot-server` gera snapshots consistentes do SQLite a cada 50 partidas e a cada 6 horas em `./data/snapshots`. Para enviá-los automaticamente para o seu **Google Drive**:
+
+1. No seu PC (que tem navegador), instale o [rclone](https://rclone.org/downloads/) e execute `rclone config`:
+   - Escolha **New remote** → nome: `gdrive` → tipo: **Google Drive** (`drive`) → faça login na sua conta Google.
+2. Copie o arquivo `rclone.conf` gerado (em `~/.config/rclone/rclone.conf` ou `%APPDATA%\rclone\rclone.conf`) para `./rclone/rclone.conf` na VM da Oracle Cloud.
+3. Suba com o perfil de backup ativado:
+
+```bash
+sudo docker compose --profile backup up -d --build
+```
+
+A cada 6 horas o container `capivara-bot-backup` enviará os novos snapshots para a pasta `capivara-bot-backups` no seu Google Drive.
+
+
