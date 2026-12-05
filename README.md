@@ -91,17 +91,18 @@ O banco `capivara_public.db` e os `snapshots/` ficam salvos no volume `./data:/d
 
 ### Backup Automático para o Google Drive (Opcional)
 
-O `bot-server` gera snapshots consistentes do SQLite a cada 50 partidas e a cada 6 horas em `./data/snapshots`. Para enviá-los automaticamente ao **Google Drive**:
+O `bot-server` gera snapshots consistentes do SQLite em `/data/snapshots` (`capivara_latest.db` e `capivara_snap_*.db`). Você pode ativar o backup/restauração automática de duas formas:
 
 1. No seu computador, instale o [rclone](https://rclone.org/downloads/) e execute `rclone config`:
    - Crie um remote chamado `gdrive` do tipo **Google Drive** (`drive`) e faça login.
-2. Copie o arquivo `rclone.conf` gerado para `./rclone/rclone.conf` no servidor.
-3. Suba com o perfil de backup ativado:
-
-```bash
-docker compose --profile backup up -d --build
-```
-
-A cada 6 horas o container `capivara-bot-backup` enviará os novos snapshots para a pasta `capivara-bot-backups` no seu Google Drive.
+2. **Em PaaS (Render, Railway, etc.):** codifique o `rclone.conf` em Base64 e adicione como variável de ambiente **`RCLONE_CONF_B64`** no painel do serviço (o container restaura `capivara_latest.db` ao iniciar e envia novos snapshots a cada 30 min):
+   ```powershell
+   # PowerShell (Windows) para copiar o Base64 do rclone.conf
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:APPDATA\rclone\rclone.conf"))
+   ```
+3. **Em VPS com Docker Compose:** copie o `rclone.conf` para `./rclone/rclone.conf` e suba com:
+   ```bash
+   docker compose --profile backup up -d --build
+   ```
 
 

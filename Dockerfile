@@ -22,16 +22,18 @@ RUN cargo build --release -p bot-server
 
 # Stage 3: Imagem final enxuta
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates rclone && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=rust-builder /app/target/release/bot-server /app/bot-server
 COPY --from=web-builder /app/apps/web/dist /app/apps/web/dist
-RUN mkdir -p /data/snapshots && chmod -R 777 /data
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh && mkdir -p /data/snapshots && chmod -R 777 /data
 
 ENV CAPIVARA_PORT=7860
 ENV CAPIVARA_DB=/data/capivara_public.db
 ENV CAPIVARA_SNAPSHOTS=/data/snapshots
+ENV CAPIVARA_SNAPSHOT_INTERVAL_SECS=1800
 ENV CAPIVARA_WEB_DIST=/app/apps/web/dist
 
 EXPOSE 7860
-CMD ["/app/bot-server"]
+CMD ["/app/docker-entrypoint.sh"]

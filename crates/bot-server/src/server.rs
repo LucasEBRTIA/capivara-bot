@@ -378,9 +378,12 @@ async fn play_move(
             let snap_file = state
                 .snapshots_dir
                 .join(format!("capivara_snap_{}.db", count));
+            let latest_file = state.snapshots_dir.join("capivara_latest.db");
             let repo = state.repo.clone();
             tokio::spawn(async move {
-                let _ = repo.create_snapshot(&snap_file).await;
+                if repo.create_snapshot(&snap_file).await.is_ok() {
+                    let _ = std::fs::copy(&snap_file, &latest_file);
+                }
             });
         }
     }
