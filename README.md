@@ -79,6 +79,7 @@ Acesse `http://localhost:8080`. Variáveis opcionais de ambiente: `CAPIVARA_PORT
 O repositório já inclui [Dockerfile](Dockerfile) e [docker-compose.yml](docker-compose.yml) prontos para compilar o frontend (`apps/web/dist`) e o servidor (`bot-server`):
 
 - **Plataformas PaaS (Render, Railway, Koyeb, etc.):** conecte o repositório do GitHub usando o runtime **Docker**. O servidor lê automaticamente a variável `PORT` injetada pela plataforma (ou `CAPIVARA_PORT`, padrão `7860` no container).
+- **Persistência Gratuita na Nuvem (`DATABASE_URL`):** caso a plataforma tenha disco efêmero (como o plano grátis do Render), crie um banco gratuito no **[Neon PostgreSQL](https://neon.tech)** (sem cartão) e adicione a variável **`DATABASE_URL`** com a *Connection String* do Neon nas configurações do serviço — o `bot-server` cria as tabelas automaticamente e passa a salvar tudo no Postgres.
 - **Servidor Linux / VPS com Docker Compose:**
 
 ```bash

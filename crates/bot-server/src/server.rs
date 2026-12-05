@@ -92,7 +92,7 @@ pub struct WebGameSession {
 #[derive(Clone)]
 pub struct ServerState {
     pub engine: Arc<CapivaraEngine>,
-    pub repo: Arc<SqliteRepository>,
+    pub sqlite_repo: Option<Arc<SqliteRepository>>,
     pub sessions: Arc<DashMap<String, Arc<Mutex<WebGameSession>>>>,
     pub guard: Arc<AntiAbuseGuard>,
     pub events_tx: broadcast::Sender<SpectatorEvent>,
@@ -374,17 +374,18 @@ async fn play_move(
 
         let count = state.completed_counter.fetch_add(1, Ordering::Relaxed) + 1;
         if count % 50 == 0 {
-            let _ = std::fs::create_dir_all(&state.snapshots_dir);
-            let snap_file = state
-                .snapshots_dir
-                .join(format!("capivara_snap_{}.db", count));
-            let latest_file = state.snapshots_dir.join("capivara_latest.db");
-            let repo = state.repo.clone();
-            tokio::spawn(async move {
-                if repo.create_snapshot(&snap_file).await.is_ok() {
-                    let _ = std::fs::copy(&snap_file, &latest_file);
-                }
-            });
+            if let Some(repo) = state.sqlite_repo.clone() {
+                let _ = std::fs::create_dir_all(&state.snapshots_dir);
+                let snap_file = state
+                    .snapshots_dir
+                    .join(format!("capivara_snap_{}.db", count));
+                let latest_file = state.snapshots_dir.join("capivara_latest.db");
+                tokio::spawn(async move {
+                    if repo.create_snapshot(&snap_file).await.is_ok() {
+                        let _ = std::fs::copy(&snap_file, &latest_file);
+                    }
+                });
+            }
         }
     }
 
@@ -520,7 +521,7 @@ mod tests {
         let (events_tx, _) = broadcast::channel(64);
         let state = ServerState {
             engine,
-            repo,
+            sqlite_repo: Some(repo),
             sessions: Arc::new(DashMap::new()),
             guard: Arc::new(AntiAbuseGuard::default()),
             events_tx,

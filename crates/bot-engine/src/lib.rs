@@ -7,6 +7,6 @@ pub use policy::{BotConfig, CapivaraEngine, DecisionReport, MoveCandidateEval, S
 pub use pst::PstModel;
 pub use storage::{
     BotRepository, EngineSummary, GameHistoryEntry, GameHistoryRecord, InMemoryRepository,
-    SqliteRepository,
+    PostgresRepository, SqliteRepository,
 };
 pub use trainer::{BenchmarkResult, TrainProgress, TrainResult};

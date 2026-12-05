@@ -7,7 +7,9 @@ use std::sync::{atomic::AtomicU64, Arc};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::Result;
-use bot_engine::{BotConfig, CapivaraEngine, SqliteRepository};
+use bot_engine::{
+    BotConfig, BotRepository, CapivaraEngine, PostgresRepository, SqliteRepository,
+};
 use dashmap::DashMap;
 use tokio::sync::broadcast;
 
@@ -57,36 +59,50 @@ async fn main() -> Result<()> {
         .and_then(|v| v.parse().ok())
         .unwrap_or(6 * 3600);
 
-    let repo = Arc::new(SqliteRepository::connect(&db_path).await?);
-    let engine = Arc::new(CapivaraEngine::load(repo.clone(), BotConfig::default()).await?);
+    let (repo, sqlite_repo): (Arc<dyn BotRepository>, Option<Arc<SqliteRepository>>) =
+        match std::env::var("DATABASE_URL") {
+            Ok(url) if url.starts_with("postgres://") || url.starts_with("postgresql://") => {
+                println!("Conectando ao PostgreSQL (DATABASE_URL)...");
+                let pg = Arc::new(PostgresRepository::connect(&url).await?);
+                (pg, None)
+            }
+            _ => {
+                println!("Usando SQLite local em {:?}...", db_path);
+                let sq = Arc::new(SqliteRepository::connect(&db_path).await?);
+                (sq.clone(), Some(sq))
+            }
+        };
+
+    let engine = Arc::new(CapivaraEngine::load(repo, BotConfig::default()).await?);
     let (events_tx, _) = broadcast::channel(256);
 
     if snapshot_interval_secs > 0 {
-        let bg_repo = repo.clone();
-        let bg_dir = snapshots_dir.clone();
-        tokio::spawn(async move {
-            let mut ticker = tokio::time::interval(Duration::from_secs(snapshot_interval_secs));
-            ticker.tick().await; // pula disparo imediato na inicializacao
-            loop {
-                ticker.tick().await;
-                if std::fs::create_dir_all(&bg_dir).is_ok() {
-                    let ts = SystemTime::now()
-                        .duration_since(UNIX_EPOCH)
-                        .map(|d| d.as_secs())
-                        .unwrap_or(0);
-                    let snap_file = bg_dir.join(format!("capivara_snap_{}.db", ts));
-                    if bg_repo.create_snapshot(&snap_file).await.is_ok() {
-                        let _ = std::fs::copy(&snap_file, bg_dir.join("capivara_latest.db"));
-                        prune_old_snapshots(&bg_dir, 10);
+        if let Some(bg_repo) = sqlite_repo.clone() {
+            let bg_dir = snapshots_dir.clone();
+            tokio::spawn(async move {
+                let mut ticker = tokio::time::interval(Duration::from_secs(snapshot_interval_secs));
+                ticker.tick().await; // pula disparo imediato na inicializacao
+                loop {
+                    ticker.tick().await;
+                    if std::fs::create_dir_all(&bg_dir).is_ok() {
+                        let ts = SystemTime::now()
+                            .duration_since(UNIX_EPOCH)
+                            .map(|d| d.as_secs())
+                            .unwrap_or(0);
+                        let snap_file = bg_dir.join(format!("capivara_snap_{}.db", ts));
+                        if bg_repo.create_snapshot(&snap_file).await.is_ok() {
+                            let _ = std::fs::copy(&snap_file, bg_dir.join("capivara_latest.db"));
+                            prune_old_snapshots(&bg_dir, 10);
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
     }
 
     let state = ServerState {
         engine,
-        repo,
+        sqlite_repo,
         sessions: Arc::new(DashMap::new()),
         guard: Arc::new(AntiAbuseGuard::default()),
         events_tx,
